@@ -99,6 +99,10 @@ app.use(express.json())
 
 app.post('/api/login', (request, response) => {
   const { username, password } = request.body || {}
+  if (!process.env.PASSWORD) {
+    response.status(503).json({ ok: false, error: 'Server password not configured.' })
+    return
+  }
   if (username === HARDCODED_USERNAME && password === process.env.PASSWORD) {
     response.json({ ok: true })
     return
@@ -117,4 +121,5 @@ app.use((request, response, next) => {
 
 server.listen(port, '127.0.0.1', () => {
   console.log(`Server listening on http://127.0.0.1:${port}`)
+  console.log(`PASSWORD env var is ${process.env.PASSWORD ? 'set' : 'NOT set'}`)
 })
