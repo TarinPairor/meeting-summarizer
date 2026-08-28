@@ -71,7 +71,6 @@ function App() {
   })
   const [loginPassword, setLoginPassword] = useState('')
   const [loginError, setLoginError] = useState('')
-  const [loginLoading, setLoginLoading] = useState(false)
 
   const streamRef = useRef<MediaStream | null>(null)
   const auxiliaryTracksRef = useRef<MediaStreamTrack[]>([])
@@ -342,27 +341,14 @@ function App() {
     }
   }
 
-  const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleLogin = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setLoginError('')
-    setLoginLoading(true)
-    try {
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'tarin', password: loginPassword }),
-      })
-      if (response.ok) {
-        sessionStorage.setItem('moonline-auth', '1')
-        setIsAuthenticated(true)
-      } else {
-        const data = (await response.json().catch(() => ({}))) as { error?: string }
-        setLoginError(data.error || 'Login failed.')
-      }
-    } catch {
-      setLoginError('Could not reach the server.')
-    } finally {
-      setLoginLoading(false)
+    if (loginPassword === 'tarin') {
+      sessionStorage.setItem('moonline-auth', '1')
+      setIsAuthenticated(true)
+    } else {
+      setLoginError('Login failed.')
     }
   }
 
@@ -414,9 +400,9 @@ function App() {
             />
           </label>
           {loginError ? <p className="login-error" role="alert">{loginError}</p> : null}
-          <button type="submit" className="record-button" disabled={loginLoading}>
+          <button type="submit" className="record-button">
             <Lock size={17} />
-            {loginLoading ? 'Signing in…' : 'Sign in'}
+            Sign in
           </button>
         </form>
       </div>

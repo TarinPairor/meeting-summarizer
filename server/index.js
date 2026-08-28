@@ -12,7 +12,6 @@ const port = Number(process.env.PORT) || 8787
 const rootDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const distDirectory = path.join(rootDirectory, 'dist')
 const supportedSampleRates = new Set(['8000', '16000', '22050', '24000', '44100', '48000'])
-const HARDCODED_USERNAME = 'tarin'
 
 server.on('upgrade', (request, socket, head) => {
   const requestUrl = new URL(request.url || '/', `http://${request.headers.host}`)
@@ -93,21 +92,6 @@ browserSockets.on('connection', (browserSocket, _request, requestUrl) => {
       upstreamSocket.close(1000, 'Browser disconnected')
     }
   })
-})
-
-app.use(express.json())
-
-app.post('/api/login', (request, response) => {
-  const { username, password } = request.body || {}
-  if (!process.env.PASSWORD) {
-    response.status(503).json({ ok: false, error: 'Server password not configured.' })
-    return
-  }
-  if (username === HARDCODED_USERNAME && password === process.env.PASSWORD) {
-    response.json({ ok: true })
-    return
-  }
-  response.status(401).json({ ok: false, error: 'Invalid username or password.' })
 })
 
 app.use(express.static(distDirectory))
