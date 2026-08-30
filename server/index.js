@@ -103,7 +103,6 @@ app.use((request, response, next) => {
   next()
 })
 
-server.listen(port, '127.0.0.1', () => {
-  console.log(`Server listening on http://127.0.0.1:${port}`)
-  console.log(`PASSWORD env var is ${process.env.PASSWORD ? 'set' : 'NOT set'}`)
+server.listen(port, '0.0.0.0', () => {
+  console.log(`Server listening on port ${port}`)
 })
